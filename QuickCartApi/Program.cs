@@ -23,10 +23,10 @@ builder.Services.AddOptions<ShippingOptions>()
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-
+builder.Services.AddHealthChecks();
 builder.Services.AddDbContext<AppDbContext>(options => 
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+        builder.Configuration.GetConnectionString("DefaultConnection")));   
 
 // CORS
 builder.Services.AddCors(options =>
@@ -115,5 +115,5 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapControllers();
-
+app.MapHealthChecks("/api/v1/health");
 app.Run();
