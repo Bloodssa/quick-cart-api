@@ -20,6 +20,10 @@ namespace QuickCartApi.Services;
             if (user is null)
                 return Result.Fail<bool>(ErrorKind.NotFound, "User not found.");
 
+            // decline change password of the public demo accounts
+            if (DemoAccounts.IsDemo(user.Username))
+                return Result.Fail<bool>(ErrorKind.Validation, "Password changes are disabled for demo accounts.");
+
             // Validation (400), not Unauthorized (401): the frontend treats a 401 as an expired
             // session, tries a token refresh and may log the admin out.
             if (!Verify(user, request.CurrentPassword))
@@ -43,6 +47,14 @@ namespace QuickCartApi.Services;
             var fullName = request.FullName.Trim();
             var username = request.Username.Trim();
             var email = request.Email.Trim().ToLowerInvariant(); // match however registration stores emails
+
+            if (DemoAccounts.IsDemo(user.Username) &&
+                (!string.Equals(username, user.Username, StringComparison.OrdinalIgnoreCase) ||
+                 !string.Equals(email, user.Email, StringComparison.OrdinalIgnoreCase)))
+            {
+                return Result.Fail<UserProfileResponse>(ErrorKind.Validation,
+                    "The username and email of demo accounts cannot be changed.");
+            }
 
             if (await userRepository.UsernameTakenByOtherAsync(username, userId))
                 return Result.Fail<UserProfileResponse>(ErrorKind.Validation, "That username is already taken.");
