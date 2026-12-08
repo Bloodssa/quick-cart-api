@@ -34,7 +34,7 @@ namespace QuickCartApi.Extensions
                     await response.WriteAsync(payload, token);
                 };
 
-                AddFixedWindowPolicy(options, AuthPolicy, permitLimit: 5);
+                AddFixedWindowPolicy(options, AuthPolicy, permitLimit: 10);
                 AddFixedWindowPolicy(options, RefreshPolicy, permitLimit: 20);
                 AddFixedWindowPolicy(options, WritePolicy, permitLimit: 30);
                 AddFixedWindowPolicy(options, ReadPolicy, permitLimit: 120, queueLimit: 10);
